@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Rifa RD - Controle de Pagamentos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a2f2a 0%, #051f1b 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            background: #1e4a46;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #FFE2a4;
+            margin-top: 0.8rem;
+        }
+
+        .main-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,215,120,0.3);
+        }
+
+        .panel-left {
+            flex: 1.2;
+            min-width: 350px;
+        }
+
+        .panel-right {
+            flex: 2;
+            min-width: 550px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #FFE5B4;
+            border-left: 5px solid #FFB347;
+            padding-left: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Sorteio */
+        .sorteio-area {
+            text-align: center;
+            background: #072e28;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sorteio-numero {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #FFD966;
+            background: #1e4a46;
+            display: inline-block;
+            padding: 0.5rem 2rem;
+            border-radius: 2rem;
+            margin: 1rem 0;
+        }
+
+        .btn-sortear {
+            background: #FFB347;
+            font-size: 1.2rem;
+            padding: 0.8rem 1.5rem;
+            width: auto;
+            margin: 0.5rem;
+        }
+
+        /* Consulta */
+        .consulta-area {
+            background: #072e28;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .consulta-input-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .consulta-input-group input {
+            flex: 2;
+            padding: 0.8rem;
+            border-radius: 1.5rem;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .consulta-resultado {
+            background: #1e3a35;
+            border-radius: 1rem;
+            padding: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .consulta-item {
+            border-bottom: 1px solid rgba(255,200,100,0.2);
+            padding: 0.7rem;
+        }
+
+        /* Formulário rápido */
+        .form-mini {
+            background: #072e28;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .form-mini input, .form-mini select {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            border: none;
+        }
+
+        /* Tabela */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #eef4f2;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.8rem 0.5rem;
+            border-bottom: 1px solid rgba(255,200,100,0.2);
+        }
+
+        th {
+            color: #FFD966;
+            position: sticky;
+            top: 0;
+            background: #0a2f2a;
+        }
+
+        .numero-individual {
+            background: #1e4f48;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #FFE5A3;
+            display: inline-block;
+            margin: 0.1rem;
+        }
+
+        .status-pago {
+            background: #2a7a3e;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pendente {
+            background: #b34e3a;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .btn-pagar {
+            background: #2a7a3e;
+            color: white;
+            border: none;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            margin-left: 0.3rem;
+        }
+
+        .btn-pagar:hover {
+            background: #1e5a2e;
+            transform: none;
+        }
+
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 30px;
+            cursor: pointer;
+            width: auto;
+            margin: 0 0.2rem;
+        }
+
+        .edit-btn { background: #2b6b5e; color: white; }
+        .delete-btn { background: #8b3c2c; color: white; }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            background: #072e28;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        button {
+            background: #FFB347;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover { background: #FF9E1F; transform: scale(0.98); }
+        .btn-small { padding: 0.3rem 0.8rem; font-size: 0.8rem; width: auto; }
+        .btn-danger { background: #b34e3a; color: white; }
+
+        footer { text-align: center; margin-top: 2rem; color: #79b8ae; font-size: 0.8rem; }
+
+        @media (max-width: 900px) {
+            .panel-left, .panel-right { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🎲 Rifa RD • Controle de Pagamentos</h1>
+        <div class="badge">💰 Controle quem pagou • Edição rápida • Sorteio apenas entre pagos (opcional)</div>
+    </div>
+
+    <div class="main-grid">
+        <!-- PAINEL ESQUERDO -->
+        <div class="panel panel-left">
+            <!-- Sorteio -->
+            <div class="sorteio-area">
+                <div class="section-title" style="margin-bottom: 0.5rem;">🎲 SORTEAR</div>
+                <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                    <button id="sortearTodosBtn" class="btn-sortear">🎯 Sortear (todos)</button>
+                    <button id="sortearPagosBtn" class="btn-sortear" style="background: #2a7a3e;">💰 Sortear só pagos</button>
+                </div>
+                <div id="sorteioDisplay" style="margin-top: 1rem;">
+                    <div class="sorteio-numero" id="sorteioNumero">---</div>
+                    <div class="sorteio-resultado" id="sorteioResultado" style="background:#1e3a35; border-radius:1rem; padding:1rem; margin-top:0.5rem;">
+                        <span style="color: #b8e1d9;">Clique em sortear</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consulta Rápida -->
+            <div class="consulta-area">
+                <div class="section-title">🔎 CONSULTAR</div>
+                <div class="consulta-input-group">
+                    <input type="text" id="consultaInput" placeholder="Número ou Nome">
+                    <button id="consultarBtn">Buscar</button>
+                </div>
+                <div id="consultaResultado" class="consulta-resultado">
+                    <div style="color: #aaa; text-align: center;">Nenhuma consulta</div>
+                </div>
+            </div>
+
+            <!-- Adicionar Rápido -->
+            <div class="form-mini">
+                <div class="section-title" style="margin-bottom: 0.8rem;">➕ NOVO PARTICIPANTE</div>
+                <input type="text" id="novoNome" placeholder="Nome completo *">
+                <input type="text" id="novosNumeros" placeholder="Números (ex: 7,14,23)">
+                <input type="tel" id="novoTelefone" placeholder="Telefone (opcional)">
+                <select id="novoStatus">
+                    <option value="pendente">❌ Pendente</option>
+                    <option value="pago">✅ Pago</option>
+                </select>
+                <button id="adicionarRapidoBtn">💾 Salvar</button>
+            </div>
+        </div>
+
+        <!-- PAINEL DIREITO: LISTA COMPLETA -->
+        <div class="panel panel-right">
+            <div class="section-title">📋 PARTICIPANTES</div>
+            <div class="stats-bar">
+                <span>👥 Total: <strong id="totalParticipants">0</strong></span>
+                <span>✅ Pagos: <strong id="totalPagos">0</strong></span>
+                <span>❌ Pendentes: <strong id="totalPendentes">0</strong></span>
+                <span>🎲 Números: <strong id="totalNumbers">0</strong></span>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <input type="text" id="searchLista" placeholder="🔍 Filtrar (nome, número, telefone ou status)" style="width:100%; padding:0.6rem; border-radius:2rem;">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Nome</th><th>Números</th><th>Telefone</th><th>Status</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="tableBody"><tr><td colspan="5">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap;">
+                <button id="exportBtn" class="btn-small">📎 Exportar JSON</button>
+                <button id="exemploBtn" class="btn-small">📂 Exemplo</button>
+                <button id="limparTudoBtn" class="btn-small btn-danger">⚠️ Limpar Tudo</button>
+            </div>
+        </div>
+    </div>
+    <footer>🔒 Banco local • Clique em "✅ Marcar pago" para atualizar status • Sorteio pode filtrar apenas pagos</footer>
+</div>
+
+<script>
+    // IndexedDB
+    const DB_NAME = "RifaRDDatabase";
+    const DB_VERSION = 5;
+    const STORE_NAME = "participantes";
+    let db = null;
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onerror = () => reject("Erro");
+            request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+            request.onupgradeneeded = (e) => {
+                const dbUp = e.target.result;
+                if (dbUp.objectStoreNames.contains(STORE_NAME)) dbUp.deleteObjectStore(STORE_NAME);
+                dbUp.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+            };
+        });
+    }
+
+    async function getAll() {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function salvar(participante) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const req = participante.id ? tx.objectStore(STORE_NAME).put(participante) : tx.objectStore(STORE_NAME).add(participante);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function deletar(id) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const req = tx.objectStore(STORE_NAME).delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function limparTudo() {
+        const todos = await getAll();
+        for (let p of todos) await deletar(p.id);
+    }
+
+    // Marcar como pago (toggle)
+    async function togglePagamento(id, statusAtual) {
+        const participantes = await getAll();
+        const participante = participantes.find(p => p.id === id);
+        if (participante) {
+            participante.status = statusAtual === 'pago' ? 'pendente' : 'pago';
+            await salvar(participante);
+            await renderTabela();
+        }
+    }
+
+    // Edição completa
+    async function editarCompleto(id) {
+        const participantes = await getAll();
+        const p = participantes.find(p => p.id === id);
+        if (!p) return;
+        const novoNome = prompt("Editar nome:", p.nome);
+        if (!novoNome) return;
+        const numerosStr = prompt("Editar números (separados por vírgula):", p.numeros.join(', '));
+        if (!numerosStr) return;
+        const numerosArray = numerosStr.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+        if (numerosArray.length === 0) { alert("Pelo menos um número"); return; }
+        const telefone = prompt("Telefone:", p.telefone || '');
+        const status = confirm("Status atual: " + (p.status === 'pago' ? 'PAGO' : 'PENDENTE') + "\nClique OK para manter, Cancelar para alternar?") ? p.status : (p.status === 'pago' ? 'pendente' : 'pago');
+        p.nome = novoNome.trim();
+        p.numeros = numerosArray;
+        p.telefone = telefone?.trim() || null;
+        p.status = status;
+        await salvar(p);
+        await renderTabela();
+    }
+
+    // Render tabela com filtro
+    async function renderTabela() {
+        let participantes = await getAll();
+        const filtro = document.getElementById('searchLista')?.value.toLowerCase() || '';
+        
+        let filtered = participantes;
+        if (filtro) {
+            filtered = participantes.filter(p => 
+                p.nome.toLowerCase().includes(filtro) ||
+                (p.telefone && p.telefone.includes(filtro)) ||
+                (p.numeros && p.numeros.some(n => n.toString().includes(filtro))) ||
+                (p.status && p.status.includes(filtro))
+            );
+        }
+        
+        const totalPart = filtered.length;
+        const totalPagos = filtered.filter(p => p.status === 'pago').length;
+        const totalPendentes = filtered.filter(p => p.status === 'pendente' || !p.status).length;
+        const totalNumeros = filtered.reduce((acc, p) => acc + (p.numeros?.length || 0), 0);
+        
+        document.getElementById('totalParticipants').innerText = totalPart;
+        document.getElementById('totalPagos').innerText = totalPagos;
+        document.getElementById('totalPendentes').innerText = totalPendentes;
+        document.getElementById('totalNumbers').innerText = totalNumeros;
+        
+        const tbody = document.getElementById('tableBody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">Nenhum participante</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        for (let p of filtered) {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = `<strong>${escapeHtml(p.nome)}</strong>`;
+            const numerosHtml = (p.numeros || []).map(n => `<span class="numero-individual">#${n}</span>`).join(' ');
+            row.insertCell(1).innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:4px;">${numerosHtml || '—'}</div>`;
+            row.insertCell(2).innerText = p.telefone || '—';
+            const statusClass = (p.status === 'pago') ? 'status-pago' : 'status-pendente';
+            const statusText = (p.status === 'pago') ? '✅ Pago' : '❌ Pendente';
+            row.insertCell(3).innerHTML = `<span class="${statusClass}">${statusText}</span> 
+                <button class="btn-pagar" onclick="togglePagamento(${p.id}, '${p.status || 'pendente'}')">${p.status === 'pago' ? '↺ Marcar pendente' : '💰 Marcar pago'}</button>`;
+            
+            const cellActions = row.insertCell(4);
+            const editBtn = document.createElement('button');
+            editBtn.textContent = '✏️';
+            editBtn.className = 'edit-btn';
+            editBtn.onclick = () => editarCompleto(p.id);
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '🗑️';
+            delBtn.className = 'delete-btn';
+            delBtn.onclick = () => { if(confirm('Excluir?')) deletar(p.id).then(() => renderTabela()); };
+            cellActions.appendChild(editBtn);
+            cellActions.appendChild(delBtn);
+        }
+    }
+
+    function escapeHtml(str) { return str?.replace(/[&<>]/g, function(m){ return m=='&'?'&amp;': m=='<'?'&lt;':'&gt;'; }) || ''; }
+
+    // Sorteio (todos ou apenas pagos)
+    async function sortear(apenasPagos = false) {
+        const participantes = await getAll();
+        let elegiveis = apenasPagos ? participantes.filter(p => p.status === 'pago') : participantes;
+        let todosNumeros = [];
+        for (let p of elegiveis) {
+            if (p.numeros && p.numeros.length) {
+                todosNumeros.push(...p.numeros.map(num => ({ numero: num, participante: p })));
+            }
+        }
+        if (todosNumeros.length === 0) {
+            document.getElementById('sorteioNumero').innerHTML = '---';
+            document.getElementById('sorteioResultado').innerHTML = `<span style="color:#ffaa88;">❌ ${apenasPagos ? 'Nenhum participante PAGO com números!' : 'Nenhum número cadastrado!'}</span>`;
+            return;
+        }
+        const sorteado = todosNumeros[Math.floor(Math.random() * todosNumeros.length)];
+        document.getElementById('sorteioNumero').innerHTML = `#${sorteado.numero}`;
+        const telefoneStr = sorteado.participante.telefone ? `📞 ${sorteado.participante.telefone}` : '📱 sem telefone';
+        document.getElementById('sorteioResultado').innerHTML = `
+            <div style="font-size:1.3rem; font-weight:bold; color:#FFB347;">🏆 ${escapeHtml(sorteado.participante.nome)}</div>
+            <div>${telefoneStr}</div>
+            <div style="margin-top:0.5rem;">Status: ${sorteado.participante.status === 'pago' ? '✅ PAGO' : '❌ PENDENTE'}</div>
+            <div style="font-size:0.9rem; margin-top:0.3rem;">🎲 Número sorteado: <strong>${sorteado.numero}</strong></div>
+        `;
+     
+
+    // Consulta
+    async function consultar() {
+        const consulta = document.getElementById('consultaInput').value.trim();
+        if (!consulta) { document.getElementById('consultaResultado').innerHTML = '<div style="color:#aaa;">Digite número ou nome</div>'; return; }
+        const participantes = await getAll();
+        const isNumber = !isNaN(consulta) && consulta !== '';
+        let resultados = [];
+        if (isNumber) {
+            const num = parseInt(consulta);
+            resultados = participantes.filter(p => p.numeros && p.numeros.includes(num));
+        } else {
+            const termo = consulta.toLowerCase();
+            resultados = participantes.filter(p => p.nome.toLowerCase().includes(termo));
+        }
+        const div = document.getElementById('consultaResultado');
+        if (resultados.length === 0) { div.innerHTML = `<div style="color:#ffaa88;">Nenhum resultado</div>`; return; }
+        let html = `<div>📌 ${resultados.length} resultado(s):</div>`;
+        for (let p of resultados) {
+            const statusIcon = p.status === 'pago' ? '✅' : '❌';
+            html += `<div class="consulta-item"><strong>${escapeHtml(p.nome)}</strong> ${statusIcon}<br>🎲 Números: ${p.numeros.join(', ')}<br>📞 ${p.telefone || '—'}</div>`;
+        }
+        div.innerHTML = html;
+    }
+
+    // Adicionar rápido
+    async function adicionarRapido() {
+        const nome = document.getElementById('novoNome').value.trim();
+        const numerosStr = document.getElementById('novosNumeros').value.trim();
+        const telefone = document.getElementById('novoTelefone').value.trim();
+        const status = document.getElementById('novoStatus').value;
+        if (!nome) { alert("Nome obrigatório"); return; }
+        if (!numerosStr) { alert("Números obrigatórios"); return; }
+        const numerosArray = numerosStr.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+        if (numerosArray.length === 0) { alert("Números inválidos"); return; }
+        const novo = { nome, numeros: numerosArray, telefone: telefone || null, status };
+        await salvar(novo);
+        document.getElementById('novoNome').value = '';
+        document.getElementById('novosNumeros').value = '';
+        document.getElementById('novoTelefone').value = '';
+        document.getElementById('novoStatus').value = 'pendente';
+        await renderTabela();
+        alert(`✅ ${nome} adicionado!`);
+    }
+
+    // Exemplo
+    async function carregarExemplo() {
+        const existentes = await getAll();
+        if (existentes.length > 0 && !confirm("Já existem dados. Adicionar exemplo mesmo assim?")) return;
+        const exemplos = [
+            { nome: "Ana Carolina", numeros: [7, 14, 21, 58], telefone: "(11) 91234-5678", status: "pago" },
+            { nome: "Roberto Alves", numeros: [3, 42, 99], telefone: "(21) 98877-6655", status: "pendente" },
+            { nome: "Fernanda Lima", numeros: [12, 33, 45, 67, 89], telefone: "", status: "pago" },
+            { nome: "Carlos Mendes", numeros: [5, 10, 15, 20, 25], telefone: "(47) 99999-1234", status: "pendente" },
+            { nome: "Mariana Souza", numeros: [2, 4, 8, 16, 32], telefone: "(31) 97777-8888", status: "pago" }
+        ];
+        for (let ex of exemplos) await salvar(ex);
+        await renderTabela();
+        alert("Exemplo carregado! Use os botões '💰 Marcar pago' para atualizar.");
+    }
+
+    async function exportarJSON() {
+        const dados = await getAll();
+        const dataStr = JSON.stringify(dados, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rifa_rd_${new Date().toISOString().slice(0,19)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.togglePagamento = togglePagamento;
+    document.addEventListener('DOMContentLoaded', async () => {
+        await openDB();
+        await renderTabela();
+        document.getElementById('sortearTodosBtn').addEventListener('click', () => sortear(false));
+        document.getElementById('sortearPagosBtn').addEventListener('click', () => sortear(true));
+        document.getElementById('consultarBtn').addEventListener('click', consultar);
+        document.getElementById('adicionarRapidoBtn').addEventListener('click', adicionarRapido);
+        document.getElementById('exportBtn').addEventListener('click', exportarJSON);
+        document.getElementById('exemploBtn').addEventListener('click', carregarExemplo);
+        document.getElementById('limparTudoBtn').addEventListener('click', async () => {
+            if(confirm("⚠️ Apagar TODOS os dados?")) { await limparTudo(); await renderTabela(); alert("Limpo!"); }
+        });
+        document.getElementById('searchLista').addEventListener('input', () => renderTabela());
+        document.getElementById('consultaInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') consultar(); });
+    });
+</script>
+</body>
+</html>
